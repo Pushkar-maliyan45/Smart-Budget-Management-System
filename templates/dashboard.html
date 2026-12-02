@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Budget - Advanced Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #536dfe;
+            --dark: #172554;
+            --background: #f4f7fc;
+            --white: #ffffff;
+            --text: #172033;
+            --muted: #718096;
+            --green: #16a36a;
+            --red: #e05260;
+            --border: #e8edf5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 25px 18px 35px;
+            background: linear-gradient(180deg, #172554, #3449a0);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 10;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,.4);
+            border-radius: 10px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 10px;
+            margin-bottom: 25px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .nav-title {
+            color: #aab8e7;
+            font-size: 11px;
+            margin: 15px 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .sidebar a.nav-link {
+            display: block;
+            color: #dbe4ff;
+            padding: 14px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: .3s;
+            flex-shrink: 0;
+        }
+
+        .sidebar a.nav-link:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,.17);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 245px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .topbar h3 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .avatar {
+            background: var(--primary);
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .dashboard {
+            max-width: 1500px;
+            margin: auto;
+            padding: 35px;
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin: 0;
+            color: var(--dark);
+        }
+
+        .welcome p {
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        .date {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-title {
+            font-size: 19px;
+            margin: 30px 0 17px;
+            color: var(--dark);
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 7px 22px rgba(30,50,90,.06);
+            transition: .3s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(30,50,90,.12);
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-card h3 {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf0ff;
+            font-size: 19px;
+        }
+
+        .summary-card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: var(--dark);
+            margin: 16px 0 5px;
+        }
+
+        .summary-card small {
+            color: #9aa5b5;
+        }
+
+        /* QUICK ACTIONS */
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 13px;
+        }
+
+        .action {
+            background: white;
+            color: var(--primary);
+            padding: 18px 10px;
+            text-align: center;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid var(--border);
+            transition: .3s;
+        }
+
+        .action:hover {
+            background: #edf0ff;
+            transform: translateY(-3px);
+        }
+
+        /* CHARTS */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 18px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 7px 22px rgba(30,50,90,.06);
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+        }
+
+        .chart-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+        }
+
+        /* BUDGET PROGRESS */
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .budget-card,
+        .alert-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 7px 22px rgba(30,50,90,.06);
+        }
+
+        .budget-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0 12px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .budget-track {
+            height: 13px;
+            background: #edf0f6;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .budget-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #536dfe, #8b9aff);
+            border-radius: 20px;
+            transition: width .5s;
+        }
+
+        .alert-card {
+            background: #fffaf0;
+            border-color: #ffedc2;
+        }
+
+        .alert-card h3 {
+            color: #946a20;
+            margin-top: 0;
+        }
+
+        .alert-card p {
+            color: #8a6b35;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            color: #9aa5b5;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        /* DARK MODE */
+
+        body.dark {
+            --background: #101827;
+            --white: #1c2940;
+            --text: #edf2ff;
+            --muted: #a6b2c7;
+            --border: #2d3a52;
+            --dark: #edf2ff;
+        }
+
+        body.dark .topbar,
+        body.dark .summary-card,
+        body.dark .chart-card,
+        body.dark .budget-card,
+        body.dark .action,
+        body.dark .date {
+            background: #1c2940;
+            color: #edf2ff;
+            border-color: #2d3a52;
+        }
+
+        body.dark .summary-card p,
+        body.dark .chart-card h3,
+        body.dark .welcome h1,
+        body.dark .section-title {
+            color: #edf2ff;
+        }
+
+        body.dark .action {
+            color: #aab8ff;
+        }
+
+        body.dark .alert-card {
+            background: #332c1e;
+            border-color: #66532a;
+        }
+
+        body.dark .alert-card h3,
+        body.dark .alert-card p {
+            color: #f5d68c;
+        }
+
+        .theme-button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 9px;
+            background: #edf0ff;
+            color: #3549b5;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media(max-width: 1050px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .actions {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .charts-grid,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 65px;
+                padding: 15px 7px;
+            }
+
+            .brand {
+                font-size: 0;
+                text-align: center;
+                padding: 10px 0;
+            }
+
+            .nav-title,
+            .nav-text {
+                display: none;
+            }
+
+            .sidebar a.nav-link {
+                text-align: center;
+                padding: 14px 5px;
+                font-size: 18px;
+            }
+
+            .main {
+                margin-left: 65px;
+            }
+
+            .dashboard {
+                padding: 22px 14px;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            .profile-name {
+                display: none;
+            }
+
+            .chart-container {
+                height: 230px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">₹ Smart Budget</div>
+
+    <div class="nav-title">Main Menu</div>
+
+    <a class="nav-link active" href="{{ url_for('dashboard') }}">
+        ▦ <span class="nav-text">Dashboard</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('home') }}">
+        ⌂ <span class="nav-text">Home</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('income') }}">
+        ↗ <span class="nav-text">Income</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('expense') }}">
+        ↙ <span class="nav-text">Expenses</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('budget') }}">
+        ◎ <span class="nav-text">Budget</span>
+    </a>
+
+    <div class="nav-title">Records</div>
+
+    <a class="nav-link" href="{{ url_for('income_history') }}">
+        ▤ <span class="nav-text">Income History</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('expense_history') }}">
+        ▧ <span class="nav-text">Expense History</span>
+    </a>
+
+    <div class="nav-title">Account</div>
+
+    <a class="nav-link" href="{{ url_for('goals') }}">
+        🎯 <span class="nav-text">Savings Goals</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('recurring') }}">
+        🔁 <span class="nav-text">Recurring</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('notifications') }}">
+        🔔 <span class="nav-text">Notifications</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('export_csv') }}">
+        📥 <span class="nav-text">Export CSV</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('profile') }}">
+        👤 <span class="nav-text">My Profile</span>
+    </a>
+
+    <a class="nav-link" href="{{ url_for('logout') }}">
+        ⇥ <span class="nav-text">Logout</span>
+    </a>
+
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+
+        <h3>Financial Dashboard</h3>
+
+        <div class="profile">
+            <button class="theme-button" onclick="toggleTheme()">
+                🌙 Theme
+            </button>
+
+            <div class="avatar">₹</div>
+            <span class="profile-name">My Finance</span>
+        </div>
+
+    </header>
+
+    <main class="dashboard">
+
+        <section class="welcome">
+
+            <div>
+                <h1>Welcome to Dashboard 👋</h1>
+
+                <p>
+                    Track your income, expenses and monthly budget
+                    in one place.
+                </p>
+            </div>
+
+            <div class="date" id="todayDate"></div>
+
+        </section>
+
+        <h2 class="section-title">Financial Overview</h2>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="card-heading">
+                    <h3>Total Income</h3>
+                    <span class="card-icon">💰</span>
+                </div>
+                <p>₹{{ "%.2f"|format(total_income) }}</p>
+                <small>Total money received</small>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-heading">
+                    <h3>Total Expenses</h3>
+                    <span class="card-icon">💸</span>
+                </div>
+                <p>₹{{ "%.2f"|format(total_expenses) }}</p>
+                <small>Total money spent</small>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-heading">
+                    <h3>Available Balance</h3>
+                    <span class="card-icon">🏦</span>
+                </div>
+                <p>₹{{ "%.2f"|format(balance) }}</p>
+                <small>Income minus expenses</small>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-heading">
+                    <h3>Monthly Budget</h3>
+                    <span class="card-icon">📊</span>
+                </div>
+                <p>₹{{ "%.2f"|format(budget) }}</p>
+                <small>Your spending limit</small>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-heading">
+                    <h3>Remaining Budget</h3>
+                    <span class="card-icon">✅</span>
+                </div>
+                <p>₹{{ "%.2f"|format(remaining_budget) }}</p>
+                <small>Budget amount left</small>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-heading">
+                    <h3>Budget Used</h3>
+                    <span class="card-icon">📈</span>
+                </div>
+                <p>{{ "%.1f"|format(budget_percentage) }}%</p>
+                <small>Share of budget spent</small>
+            </div>
+
+        </section>
+
+        <h2 class="section-title">Quick Actions</h2>
+
+        <section class="actions">
+
+            <a class="action" href="{{ url_for('income') }}">
+                ＋ Add Income
+            </a>
+
+            <a class="action" href="{{ url_for('expense') }}">
+                － Add Expense
+            </a>
+
+            <a class="action" href="{{ url_for('budget') }}">
+                ◎ Set Monthly Budget
+            </a>
+
+            <a class="action" href="{{ url_for('income_history') }}">
+                ▤ Income History
+            </a>
+
+            <a class="action" href="{{ url_for('expense_history') }}">
+                ▧ Expense History
+            </a>
+
+        </section>
+
+        <h2 class="section-title">Smart Financial Insights</h2>
+
+        <section class="charts-grid">
+
+            <div class="chart-card">
+                <h3>💡 Personalized Insights</h3>
+                {% for insight in insights %}
+                    <p>{{ insight }}</p>
+                {% else %}
+                    <p>Add income and expenses to receive insights.</p>
+                {% endfor %}
+            </div>
+
+            <div class="chart-card">
+                <h3>🎯 Savings Goals</h3>
+
+                {% for goal in goals %}
+                    <p>
+                        <strong>{{ goal.title }}</strong> —
+                        ₹{{ "%.2f"|format(goal.saved) }} /
+                        ₹{{ "%.2f"|format(goal.target) }}
+                    </p>
+                {% else %}
+                    <p>No savings goals created yet.</p>
+                {% endfor %}
+
+                <a href="{{ url_for('goals') }}">Manage goals →</a>
+            </div>
+
+        </section>
+
+        <h2 class="section-title">Financial Analysis</h2>
+
+        <section class="charts-grid">
+
+            <div class="chart-card">
+
+                <h3>Income vs Expenses vs Balance</h3>
+
+                <p>Compare your overall financial position.</p>
+
+                <div class="chart-container">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="chart-card">
+
+                <h3>Monthly Budget Usage</h3>
+
+                <p>Track your spending against your budget.</p>
+
+                <div class="chart-container">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="bottom-grid">
+
+            <div class="budget-card">
+
+                <h3>Monthly Budget Progress</h3>
+
+                <div class="budget-info">
+
+                    <span>
+                        Used: {{ "%.1f"|format(budget_percentage) }}%
+                    </span>
+
+                    <span>
+                        Remaining: ₹{{ "%.2f"|format(remaining_budget) }}
+                    </span>
+
+                </div>
+
+                <div class="budget-track">
+
+                    <div class="budget-fill"
+                         style="width: {{ [[budget_percentage, 0]|max, 100]|min }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="alert-card">
+
+                <h3>⚠ Smart Budget Alert</h3>
+
+                <p>{{ budget_alert }}</p>
+
+            </div>
+
+        </section>
+
+        <div class="footer">
+            Smart Budget Management System |
+            Manage Money. Save More.
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    const totalIncome = {{ total_income|tojson }};
+    const totalExpenses = {{ month_expenses|tojson }};
+    const totalBalance = {{ balance|tojson }};
+
+    const monthlyBudget = {{ budget|tojson }};
+    const remainingBudget = {{ remaining_budget|tojson }};
+
+    // Date
+
+    document.getElementById("todayDate").textContent =
+        new Intl.DateTimeFormat("en-IN", {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        }).format(new Date());
+
+    // Theme toggle
+
+    function toggleTheme() {
+
+        document.body.classList.toggle("dark");
+
+        const isDark = document.body.classList.contains("dark");
+
+        localStorage.setItem("budgetTheme", isDark ? "dark" : "light");
+
+    }
+
+    if (localStorage.getItem("budgetTheme") === "dark") {
+        document.body.classList.add("dark");
+    }
+
+    // Chart defaults
+
+    Chart.defaults.font.family = "Segoe UI";
+    Chart.defaults.color = "#718096";
+
+    // Income Expense Chart
+
+    new Chart(
+        document.getElementById("incomeExpenseChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: ["Income", "Expenses", "Balance"],
+
+                datasets: [{
+                    label: "Amount (₹)",
+
+                    data: [
+                        totalIncome,
+                        totalExpenses,
+                        totalBalance
+                    ],
+
+                    backgroundColor: [
+                        "#16a36a",
+                        "#e05260",
+                        "#536dfe"
+                    ],
+
+                    borderRadius: 9,
+                    borderSkipped: false
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function(value) {
+                                return "₹" +
+                                    Number(value).toLocaleString("en-IN");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+    // Budget Chart
+
+    const usedBudget = Math.max(
+        0,
+        Math.min(Number(totalExpenses) || 0,
+                 Number(monthlyBudget) || 0)
+    );
+
+    const unusedBudget = Math.max(
+        0,
+        (Number(monthlyBudget) || 0) - usedBudget
+    );
+
+    new Chart(
+        document.getElementById("budgetChart"),
+        {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Budget Used",
+                    "Remaining Budget"
+                ],
+
+                datasets: [{
+                    data: monthlyBudget > 0
+                        ? [usedBudget, unusedBudget]
+                        : [0, 1],
+
+                    backgroundColor: [
+                        "#536dfe",
+                        "#e9edf5"
+                    ],
+
+                    borderWidth: 0,
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                cutout: "72%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        }
+    );
+
+</script>
+
+</body>
+</html>

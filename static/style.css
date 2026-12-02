@@ -1,0 +1,761 @@
+:root {
+    --white-surface: white;
+    --soft-surface: snow;
+
+    --brand-blue: royalblue;
+    --brand-blue-dark: mediumblue;
+    --brand-blue-light: aliceblue;
+
+    --heading-color: midnightblue;
+    --text-color: darkslategray;
+    --muted-text: slategray;
+
+    --border-color: lightgray;
+    --shadow-color: gray;
+
+    --success-color: seagreen;
+    --warning-color: darkorange;
+    --danger-color: crimson;
+    --danger-dark: firebrick;
+
+    --white-text: white;
+}
+
+
+/* =========================
+   BASIC RESET
+   ========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+
+    background-image:
+        linear-gradient(
+            to bottom,
+            transparent 45%,
+            midnightblue 100%
+        ),
+        url("anime-background.png");
+
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: var(--text-color);
+
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+
+/* =========================
+   NAVBAR
+   ========================= */
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    min-height: 72px;
+
+    background-color: var(--white-surface);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 0 7%;
+
+    border-bottom: 1px solid var(--border-color);
+
+    box-shadow: 0 4px 15px var(--shadow-color);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--brand-blue);
+    letter-spacing: 0.3px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    position: relative;
+
+    color: var(--text-color);
+
+    text-decoration: none;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    padding: 8px 2px;
+
+    transition: 0.25s;
+}
+
+.nav-links a::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 0;
+    height: 2px;
+
+    background-color: var(--brand-blue);
+
+    transition: 0.25s;
+}
+
+.nav-links a:hover {
+    color: var(--brand-blue);
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+
+/* =========================
+   HOME / HERO
+   ========================= */
+
+.hero {
+    min-height: calc(100vh - 72px);
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: flex-start;
+    align-items: center;
+
+    text-align: center;
+
+    padding: 110px 25px 90px;
+}
+
+.hero h1 {
+    max-width: 900px;
+
+    color: white;
+
+    font-size: 52px;
+    line-height: 1.15;
+
+    margin-bottom: 18px;
+
+    text-shadow: 3px 3px 8px midnightblue;
+}
+
+.hero p {
+    max-width: 680px;
+
+    color: white;
+
+    font-size: 19px;
+    line-height: 1.7;
+
+    margin-bottom: 65px;
+
+    text-shadow: 2px 2px 7px midnightblue;
+}
+
+
+/* =========================
+   HOME BUTTONS
+   ========================= */
+
+.buttons {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 16px;
+
+    margin-top: 10px;
+}
+
+.btn {
+    display: inline-block;
+
+    padding: 14px 30px;
+
+    background-color: var(--brand-blue);
+    color: var(--white-text);
+
+    border: 2px solid var(--brand-blue);
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    box-shadow: 0 5px 12px var(--shadow-color);
+
+    transition: 0.25s;
+}
+
+.btn:hover {
+    background-color: var(--brand-blue-dark);
+
+    border-color: var(--brand-blue-dark);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   DASHBOARD
+   ========================= */
+
+.dashboard {
+    padding: 45px 7%;
+}
+
+.dashboard h1 {
+    color: white;
+
+    font-size: 36px;
+
+    margin-bottom: 8px;
+
+    text-shadow: 2px 2px 7px midnightblue;
+}
+
+.dashboard > p {
+    color: white;
+
+    font-size: 16px;
+
+    margin-bottom: 28px;
+
+    text-shadow: 1px 1px 5px midnightblue;
+}
+
+
+/* =========================
+   DASHBOARD CARDS
+   ========================= */
+
+.card {
+    display: inline-block;
+
+    width: 31%;
+
+    margin: 1%;
+
+    padding: 28px;
+
+    vertical-align: top;
+
+    background-color: var(--white-surface);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 15px;
+
+    box-shadow: 0 7px 20px var(--shadow-color);
+
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 12px 25px var(--shadow-color);
+}
+
+.card h3 {
+    color: var(--muted-text);
+
+    font-size: 16px;
+
+    margin-bottom: 13px;
+}
+
+.card p {
+    color: var(--brand-blue);
+
+    font-size: 27px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   SMART BUDGET ALERT
+   ========================= */
+
+.dashboard .card:last-child {
+    background-color: lightyellow;
+
+    border-color: palegoldenrod;
+}
+
+.dashboard .card:last-child h3 {
+    color: darkorange;
+}
+
+.dashboard .card:last-child p {
+    color: darkorange;
+}
+
+
+/* =========================
+   GENERAL FORM
+   ========================= */
+
+.form-container {
+    width: 450px;
+
+    max-width: calc(100% - 40px);
+
+    margin: 55px auto;
+
+    padding: 38px;
+
+    background-color: var(--white-surface);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 16px;
+
+    box-shadow: 0 10px 28px var(--shadow-color);
+}
+
+.form-container h1 {
+    text-align: center;
+
+    color: var(--heading-color);
+
+    font-size: 31px;
+
+    margin-bottom: 27px;
+}
+
+.form-container form {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+
+/* =========================
+   FORM INPUTS
+   ========================= */
+
+.form-container input,
+.form-container select,
+.form-container textarea {
+    width: 100%;
+
+    padding: 14px 15px;
+
+    background-color: var(--soft-surface);
+
+    color: var(--text-color);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 9px;
+
+    font-size: 15px;
+
+    outline: none;
+
+    transition: 0.2s;
+}
+
+.form-container input::placeholder,
+.form-container textarea::placeholder {
+    color: var(--muted-text);
+}
+
+.form-container input:focus,
+.form-container select:focus,
+.form-container textarea:focus {
+    background-color: white;
+
+    border-color: var(--brand-blue);
+
+    box-shadow: 0 0 0 3px aliceblue;
+}
+
+
+/* =========================
+   FORM BUTTON
+   ========================= */
+
+.form-container button {
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background-color: var(--brand-blue);
+    color: var(--white-text);
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 5px 12px var(--shadow-color);
+
+    transition: 0.25s;
+}
+
+.form-container button:hover {
+    background-color: var(--brand-blue-dark);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   FORM FOOTER TEXT
+   ========================= */
+
+.form-container p {
+    text-align: center;
+
+    color: var(--muted-text);
+
+    font-size: 14px;
+
+    margin-top: 20px;
+}
+
+.form-container a {
+    color: var(--brand-blue);
+
+    text-decoration: none;
+
+    font-weight: bold;
+}
+
+.form-container a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================
+   INCOME PAGE
+   ========================= */
+
+.income-page {
+    min-height: calc(100vh - 72px);
+
+    display: flex;
+
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: 60px 20px;
+}
+
+.income-card {
+    width: 450px;
+
+    padding: 38px;
+
+    background-color: var(--white-surface);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 16px;
+
+    box-shadow: 0 10px 28px var(--shadow-color);
+}
+
+.income-card h1 {
+    text-align: center;
+
+    color: var(--heading-color);
+
+    font-size: 31px;
+
+    margin-bottom: 27px;
+}
+
+.income-form {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+.income-input {
+    width: 100%;
+
+    padding: 14px 15px;
+
+    background-color: var(--soft-surface);
+
+    color: var(--text-color);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 9px;
+
+    font-size: 15px;
+
+    outline: none;
+}
+
+.income-input:focus {
+    background-color: white;
+
+    border-color: var(--brand-blue);
+
+    box-shadow: 0 0 0 3px aliceblue;
+}
+
+.add-income-button {
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background-color: var(--brand-blue);
+
+    color: var(--white-text);
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+.add-income-button:hover {
+    background-color: var(--brand-blue-dark);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   HISTORY TABLE
+   ========================= */
+
+.dashboard table {
+    width: 100%;
+
+    margin-top: 25px;
+
+    border-collapse: collapse;
+
+    background-color: var(--white-surface);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 13px;
+
+    overflow: hidden;
+
+    box-shadow: 0 7px 20px var(--shadow-color);
+}
+
+.dashboard th {
+    padding: 16px;
+
+    background-color: var(--brand-blue);
+
+    color: var(--white-text);
+
+    font-size: 15px;
+
+    text-align: left;
+}
+
+.dashboard td {
+    padding: 16px;
+
+    color: var(--text-color);
+
+    border-bottom: 1px solid var(--border-color);
+
+    font-size: 15px;
+}
+
+.dashboard tr:last-child td {
+    border-bottom: none;
+}
+
+.dashboard tr:hover td {
+    background-color: aliceblue;
+}
+
+
+/* =========================
+   DELETE LINK
+   ========================= */
+
+.dashboard td a {
+    color: var(--danger-color);
+
+    text-decoration: none;
+
+    font-weight: bold;
+}
+
+.dashboard td a:hover {
+    color: var(--danger-dark);
+
+    text-decoration: underline;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+   ========================= */
+
+@media (max-width: 1000px) {
+
+    .card {
+        width: 46%;
+    }
+
+    .nav-links {
+        gap: 18px;
+    }
+
+    .nav-links a {
+        font-size: 14px;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    nav {
+        padding: 18px 5%;
+
+        flex-direction: column;
+
+        gap: 16px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+
+        justify-content: center;
+
+        gap: 15px;
+    }
+
+    .hero {
+        padding: 80px 20px 70px;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        font-size: 17px;
+
+        margin-bottom: 50px;
+    }
+
+    .buttons {
+        flex-direction: column;
+
+        width: 220px;
+    }
+
+    .btn {
+        text-align: center;
+
+        width: 100%;
+    }
+
+    .dashboard {
+        padding: 35px 5%;
+    }
+
+    .dashboard h1 {
+        font-size: 30px;
+    }
+
+    .card {
+        width: 100%;
+
+        margin: 8px 0;
+    }
+
+    .form-container,
+    .income-card {
+        width: 100%;
+
+        max-width: 450px;
+
+        padding: 28px;
+    }
+
+    .dashboard table {
+        display: block;
+
+        overflow-x: auto;
+    }
+}
+/* Fix sidebar scrolling */
+.sidebar {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-bottom: 30px;
+    box-sizing: border-box;
+}
+
+/* Keep account links visible */
+.nav-links {
+    padding-bottom: 30px;
+}
+
+/* Smooth sidebar scrollbar */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
