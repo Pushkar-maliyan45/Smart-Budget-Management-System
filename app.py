@@ -141,7 +141,7 @@ def login():
         if user and check_password_hash(user["password"], password):
             session.clear()
             session["user_id"] = user["id"]
-            session["username"] = user["username"]
+            session["username"] = user["name"]
             return redirect(url_for("dashboard"))
 
         flash("Invalid email or password.")
